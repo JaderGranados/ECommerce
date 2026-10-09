@@ -1,5 +1,6 @@
 using ECommerce.Domain.Orders;
 using ECommerce.Infrastructure.Persistence;
+using ECommerce.Infrastructure.Persistence.Outbox;
 using ECommerce.Infrastructure.Persistence.Repositories;
 using ECommerce.Infrastructure.Tests.Mocks;
 using Microsoft.EntityFrameworkCore;
@@ -51,5 +52,63 @@ public class OrderRepositoryTests
             Assert.Equal(orderId, result.Id);
             Assert.Single(result.Items);
         }
+    }
+
+    [Fact]
+    public void MarkAsFailed_ShouldScheduleNextAttempt()
+    {
+        // Arrange
+        var message = new OutboxMessage(
+            Guid.NewGuid(),
+            "SomeEvent",
+            "{}",
+            DateTime.UtcNow);
+
+        var nextAttempt = DateTime.UtcNow.AddSeconds(5);
+
+        // Act
+        message.MarkAsFailed(
+            "Something went wrong",
+            nextAttempt);
+
+        // Assert
+        Assert.Equal(1, message.RetryCount);
+        Assert.Equal(
+            "Something went wrong",
+            message.Error);
+
+        Assert.Equal(
+            nextAttempt,
+            message.NextAttemptOn);
+
+        Assert.Null(message.ProcessedOn);
+    }
+
+    [Fact]
+    public void MarkAsProcessed_ShouldClearFailureInformation()
+    {
+        // Arrange
+        var message = new OutboxMessage(
+            Guid.NewGuid(),
+            "SomeEvent",
+            "{}",
+            DateTime.UtcNow);
+
+        message.MarkAsFailed(
+            "Something went wrong",
+            DateTime.UtcNow.AddSeconds(5));
+
+        var processedOn = DateTime.UtcNow;
+
+        // Act
+        message.MarkAsProcessed(processedOn);
+
+        // Assert
+        Assert.Equal(
+            processedOn,
+            message.ProcessedOn);
+
+        Assert.Null(message.Error);
+        Assert.Null(message.NextAttemptOn);
     }
 }

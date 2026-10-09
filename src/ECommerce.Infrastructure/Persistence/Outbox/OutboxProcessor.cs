@@ -19,7 +19,10 @@ public sealed class OutboxProcessor(
         CancellationToken cancellationToken)
     {
         var messages = await context.OutboxMessages
-            .Where(x => x.ProcessedOn == null)
+            .Where(x => 
+                x.ProcessedOn == null
+                && (x.NextAttemptOn == null || x.NextAttemptOn <= DateTime.UtcNow)
+            )
             .OrderBy(x => x.OccurredOn)
             .Take(20)
             .ToListAsync(cancellationToken);
@@ -47,7 +50,7 @@ public sealed class OutboxProcessor(
             catch (Exception exception)
             {
                 message.MarkAsFailed(
-                    exception.Message);
+                    exception.Message, DateTime.UtcNow.AddSeconds(5));
             }
         }
 

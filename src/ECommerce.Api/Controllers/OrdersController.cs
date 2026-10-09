@@ -23,14 +23,13 @@ public sealed class OrdersController(ISender sender, IMediator mediator) : Contr
         var command = new CreateOrderCommand(
             request.CustomerId,
             request.Currency,
-            request.Items
+            [.. request.Items
                 .Select(item =>
                     new CreateOrderItemCommand(
                         item.ProductId,
                         item.ProductName,
                         item.UnitPrice,
-                        item.Quantity))
-                .ToList());
+                        item.Quantity))]);
 
         var orderId = await sender.Send(
             command,

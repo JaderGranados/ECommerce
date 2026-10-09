@@ -26,5 +26,11 @@ public sealed class OutboxMessageConfiguration
 
         builder.Property(x => x.Error)
             .IsRequired(false);
+
+        builder.Property(x => x.RetryCount)
+            .IsRequired();
+
+        builder.Property(x => x.NextAttemptOn)
+            .IsRequired(false);
     }
 }

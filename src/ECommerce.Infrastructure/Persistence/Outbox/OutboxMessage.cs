@@ -9,6 +9,9 @@ public sealed class OutboxMessage
     public DateTime? ProcessedOn { get; private set; }
     public string? Error { get; private set; }
 
+    public int RetryCount { get; private set; } = 0;
+    public DateTime? NextAttemptOn { get; private set; }
+
 #pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     private OutboxMessage()
 #pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
@@ -32,10 +35,13 @@ public sealed class OutboxMessage
     {
         ProcessedOn = processedOnUtc;
         Error = null;
+        NextAttemptOn = null;
     }
 
-    public void MarkAsFailed(string error)
+    public void MarkAsFailed(string error, DateTime nextAttemptOnUtc)
     {
         Error = error;
+        NextAttemptOn = nextAttemptOnUtc;
+        RetryCount++;
     }
 }
