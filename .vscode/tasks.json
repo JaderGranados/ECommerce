@@ -4,14 +4,20 @@
 		{
 			"type": "dotnet",
 			"task": "build",
-			"group": "build",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
 			"problemMatcher": [],
 			"label": "dotnet: build"
 		},
 		{
-			"type": "dotnet",
-			"task": "test",
-			"group": "test",
+			"type": "shell",
+			"command": "dotnet test --no-build --logger trx",
+			"group": {
+				"kind": "test",
+				"isDefault": true
+			},
 			"problemMatcher": [],
 			"label": "dotnet: test"
 		}
